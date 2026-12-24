@@ -69,6 +69,16 @@ class WeatherTest extends TestCase
         $this->weather('2027-01-02')->assertOk()->assertExactJson(['data' => []]);
     }
 
+    public function test_returns_empty_list_when_service_sends_unexpected_reply(): void
+    {
+        Http::fake([
+            'geocoding-api.open-meteo.com/*' => Http::response(['results' => [['latitude' => 44.8, 'longitude' => 20.47]]]),
+            'api.open-meteo.com/*' => Http::response('nije json'),
+        ]);
+
+        $this->weather('2027-01-02')->assertOk()->assertExactJson(['data' => []]);
+    }
+
     public function test_returns_empty_list_for_unknown_city(): void
     {
         Http::fake(['geocoding-api.open-meteo.com/*' => Http::response(['generationtime_ms' => 0.1])]);

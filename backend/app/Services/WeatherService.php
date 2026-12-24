@@ -53,7 +53,11 @@ class WeatherService
             'timezone' => 'Europe/Belgrade',
             'start_date' => $date,
             'end_date' => $date,
-        ])['hourly'];
+        ])['hourly'] ?? null;
+
+        if ($hourly === null) {
+            return [];
+        }
 
         $forecast = [];
 
@@ -75,7 +79,7 @@ class WeatherService
 
     private function get(string $url, array $query): array
     {
-        return Http::connectTimeout(2)->timeout(3)->get($url, $query)->throw()->json();
+        return Http::connectTimeout(2)->timeout(3)->get($url, $query)->throw()->json() ?? [];
     }
 
     private function describe(?int $code): string
