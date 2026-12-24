@@ -11,6 +11,7 @@ return [
     'confirmed' => 'Potvrda za polje :attribute se ne poklapa.',
     'after' => 'Polje :attribute mora biti u budućnosti.',
     'date_format' => 'Polje :attribute mora biti u formatu :format.',
+    'enum' => 'Izabrana vrednost za polje :attribute nije ispravna.',
     'min' => [
         'numeric' => 'Polje :attribute mora biti najmanje :min.',
         'string' => 'Polje :attribute mora imati najmanje :min karaktera.',
@@ -37,5 +38,6 @@ return [
         'date' => 'datum',
         'rating' => 'ocena',
         'comment' => 'komentar',
+        'role' => 'uloga',
     ],
 ];
