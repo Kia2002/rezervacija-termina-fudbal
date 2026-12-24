@@ -9,6 +9,7 @@ interface Result<T> {
 
 export function useApi<T>(path: string) {
   const [result, setResult] = useState<Result<T> | null>(null)
+  const [version, setVersion] = useState(0)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -27,7 +28,7 @@ export function useApi<T>(path: string) {
     load()
 
     return () => controller.abort()
-  }, [path])
+  }, [path, version])
 
   const isLoading = result?.path !== path
 
@@ -35,5 +36,6 @@ export function useApi<T>(path: string) {
     data: isLoading ? null : result.data,
     error: isLoading ? null : result.error,
     isLoading,
+    reload: () => setVersion((current) => current + 1),
   }
 }

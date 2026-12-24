@@ -56,6 +56,11 @@ export function SportsCenterPage() {
             key={pitch.id}
             title={pitch.name}
             subtitle={`${pitch.players_per_team} na ${pitch.players_per_team}, ${pitch.is_indoor ? 'zatvoren' : 'otvoren'} teren`}
+            actions={
+              <Link className="button button-primary" to={`/tereni/${pitch.id}`}>
+                Izaberi termin
+              </Link>
+            }
           >
             <p className="price">{pitch.price_per_hour.toLocaleString('sr-Latn-RS')} RSD po satu</p>
             <p>

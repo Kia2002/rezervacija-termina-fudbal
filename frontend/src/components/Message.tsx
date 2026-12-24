@@ -1,6 +1,6 @@
 interface MessageProps {
   text: string
-  type?: 'info' | 'error'
+  type?: 'info' | 'success' | 'error'
 }
 
 export function Message({ text, type = 'info' }: MessageProps) {

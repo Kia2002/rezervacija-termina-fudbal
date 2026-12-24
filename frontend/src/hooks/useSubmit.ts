@@ -7,10 +7,14 @@ export function useSubmit() {
   const [error, setError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
 
-  async function submit(action: () => Promise<void>) {
-    setIsSubmitting(true)
+  function clearErrors() {
     setError(null)
     setFieldErrors({})
+  }
+
+  async function submit(action: () => Promise<void>) {
+    setIsSubmitting(true)
+    clearErrors()
 
     try {
       await action()
@@ -22,5 +26,5 @@ export function useSubmit() {
     }
   }
 
-  return { submit, isSubmitting, error, fieldErrors }
+  return { submit, clearErrors, isSubmitting, error, fieldErrors }
 }

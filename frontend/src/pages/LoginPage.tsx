@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, Navigate } from 'react-router'
+import { Link, Navigate, useLocation } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
 import { Button } from '../components/Button'
 import { Input } from '../components/Input'
@@ -9,12 +9,13 @@ import { useSubmit } from '../hooks/useSubmit'
 
 export function LoginPage() {
   const { user, login } = useAuth()
+  const location = useLocation()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const { submit, isSubmitting, error, fieldErrors } = useSubmit()
 
   if (user) {
-    return <Navigate to="/" replace />
+    return <Navigate to={location.state?.from ?? '/'} replace />
   }
 
   function handleSubmit(event: FormEvent) {
