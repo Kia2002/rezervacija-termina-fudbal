@@ -24,12 +24,12 @@ export function ReservationCard({ reservation, onChanged }: ReservationCardProps
   const { user } = useAuth()
   const { submit, isSubmitting, error } = useSubmit()
 
-  const { pitch, review, status } = reservation
+  const { pitch, review } = reservation
   const now = currentTime()
+  const status = reservation.status === 'active' && reservation.ends_at <= now ? 'finished' : reservation.status
   const canCancel = status === 'active' && reservation.starts_at > now
   const canReview =
-    status !== 'cancelled' &&
-    reservation.ends_at <= now &&
+    status === 'finished' &&
     !review &&
     reservation.is_mine &&
     pitch.sports_center?.owner_id !== user?.id

@@ -8,8 +8,8 @@ export function Layout() {
   const navigate = useNavigate()
 
   async function handleLogout() {
+    navigate('/')
     await logout().catch(() => undefined)
-    navigate('/prijava')
   }
 
   return (
