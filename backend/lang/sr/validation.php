@@ -9,6 +9,8 @@ return [
     'email' => 'Polje :attribute mora biti ispravna email adresa.',
     'unique' => 'Vrednost polja :attribute je već zauzeta.',
     'confirmed' => 'Potvrda za polje :attribute se ne poklapa.',
+    'after' => 'Polje :attribute mora biti u budućnosti.',
+    'date_format' => 'Polje :attribute mora biti u formatu :format.',
     'min' => [
         'numeric' => 'Polje :attribute mora biti najmanje :min.',
         'string' => 'Polje :attribute mora imati najmanje :min karaktera.',
@@ -30,5 +32,8 @@ return [
         'players_per_team' => 'broj igrača po timu',
         'is_indoor' => 'zatvoren teren',
         'price_per_hour' => 'cena po satu',
+        'starts_at' => 'početak termina',
+        'hours' => 'broj sati',
+        'date' => 'datum',
     ],
 ];

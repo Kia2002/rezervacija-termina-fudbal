@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Enums\ReservationStatus;
+use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -21,6 +23,16 @@ class Reservation extends Model
             'status' => ReservationStatus::class,
             'total_price' => 'decimal:2',
         ];
+    }
+
+    public function scopeActive(Builder $query): void
+    {
+        $query->where('status', ReservationStatus::Active);
+    }
+
+    public function scopeOverlapping(Builder $query, CarbonInterface $start, CarbonInterface $end): void
+    {
+        $query->where('starts_at', '<', $end)->where('ends_at', '>', $start);
     }
 
     public function pitch(): BelongsTo

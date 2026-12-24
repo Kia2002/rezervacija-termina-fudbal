@@ -59,3 +59,25 @@ GET {{api}}/sports-centers/{{centar.response.body.data.id}}
 ### Igrac pokusava da obrise tudji teren
 DELETE {{api}}/pitches/{{teren.response.body.data.id}}
 Authorization: Bearer {{igrac.response.body.token}}
+
+### Zauzeti termini
+GET {{api}}/pitches/{{teren.response.body.data.id}}/busy-slots?date=2027-01-10
+
+### Igrac rezervise termin
+# @name rezervacija
+POST {{api}}/pitches/{{teren.response.body.data.id}}/reservations
+Authorization: Bearer {{igrac.response.body.token}}
+Content-Type: application/json
+
+{
+  "starts_at": "2027-01-10 18:00",
+  "hours": 1
+}
+
+### Rezervacije prijavljenog igraca
+GET {{api}}/reservations
+Authorization: Bearer {{igrac.response.body.token}}
+
+### Igrac otkazuje termin
+PATCH {{api}}/reservations/{{rezervacija.response.body.data.id}}/cancel
+Authorization: Bearer {{igrac.response.body.token}}

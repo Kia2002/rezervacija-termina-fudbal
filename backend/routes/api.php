@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PitchController;
+use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\SportsCenterController;
 use Illuminate\Support\Facades\Route;
 
@@ -12,6 +13,7 @@ Route::middleware('throttle:10,1')->group(function () {
 
 Route::apiResource('sports-centers', SportsCenterController::class)->only(['index', 'show']);
 Route::apiResource('sports-centers.pitches', PitchController::class)->shallow()->only(['index', 'show']);
+Route::get('/pitches/{pitch}/busy-slots', [ReservationController::class, 'busySlots']);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
@@ -19,4 +21,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::apiResource('sports-centers', SportsCenterController::class)->except(['index', 'show']);
     Route::apiResource('sports-centers.pitches', PitchController::class)->shallow()->except(['index', 'show']);
+
+    Route::get('/reservations', [ReservationController::class, 'index']);
+    Route::post('/pitches/{pitch}/reservations', [ReservationController::class, 'store']);
+    Route::patch('/reservations/{reservation}/cancel', [ReservationController::class, 'cancel']);
 });
