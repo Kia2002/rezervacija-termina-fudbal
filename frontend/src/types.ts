@@ -15,6 +15,13 @@ export interface BusySlot {
   ends_at: string
 }
 
+export interface HourlyWeather {
+  hour: number
+  temperature: number
+  rain_chance: number | null
+  description: string
+}
+
 export interface Review {
   id: number
   reservation_id: number

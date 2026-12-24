@@ -8,6 +8,7 @@ import type { BusySlot, Pitch } from '../types'
 import { buildSlots, currentTime, findDurations, formatHour } from '../utils/slots'
 import { Button } from './Button'
 import { Message } from './Message'
+import { WeatherInfo } from './WeatherInfo'
 
 const statusNames = { free: 'slobodno', busy: 'zauzeto', past: 'prošlo' }
 
@@ -107,6 +108,7 @@ export function BookingForm({ pitch, date }: BookingFormProps) {
             Od {formatHour(startHour)} do {formatHour(startHour + hours)}, ukupno{' '}
             <strong>{(pitch.price_per_hour * hours).toLocaleString('sr-Latn-RS')} RSD</strong>
           </p>
+          {!pitch.is_indoor && <WeatherInfo pitchId={pitch.id} date={date} hour={startHour} />}
           {user ? (
             <Button disabled={isSubmitting} onClick={() => handleReserve(startHour)}>
               {isSubmitting ? 'Rezervisanje...' : 'Rezerviši'}
