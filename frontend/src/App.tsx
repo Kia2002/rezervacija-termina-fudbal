@@ -11,6 +11,7 @@ import { PitchPage } from './pages/PitchPage'
 import { PitchReservationsPage } from './pages/PitchReservationsPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { SportsCenterPage } from './pages/SportsCenterPage'
+import { UsersPage } from './pages/UsersPage'
 
 export default function App() {
   return (
@@ -28,6 +29,9 @@ export default function App() {
           <Route path="panel" element={<PanelPage />} />
           <Route path="panel/centri/:id" element={<ManageCenterPage />} />
           <Route path="panel/rezervacije" element={<PitchReservationsPage />} />
+        </Route>
+        <Route element={<ProtectedRoute roles={['admin']} />}>
+          <Route path="korisnici" element={<UsersPage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>
