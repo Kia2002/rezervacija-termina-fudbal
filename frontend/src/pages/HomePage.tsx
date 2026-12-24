@@ -39,13 +39,17 @@ export function HomePage() {
             title={center.name}
             subtitle={`${center.address}, ${center.city}`}
             actions={
-              <Link className="button button-primary" to={`/centri/${center.id}`}>
-                Pogledaj terene
-              </Link>
+              center.pitches_count ? (
+                <Link className="button button-primary" to={`/centri/${center.id}`}>
+                  Pogledaj terene
+                </Link>
+              ) : (
+                <span className="muted">Trenutno nema terena</span>
+              )
             }
           >
             <p>{center.description}</p>
-            <p>Broj terena: {center.pitches_count}</p>
+            {center.pitches_count ? <p>Broj terena: {center.pitches_count}</p> : null}
           </Card>
         ))}
       </div>
