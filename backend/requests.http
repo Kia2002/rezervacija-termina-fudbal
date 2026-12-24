@@ -84,3 +84,6 @@ Authorization: Bearer {{igrac.response.body.token}}
 
 ### Recenzije terena
 GET {{api}}/pitches/{{teren.response.body.data.id}}/reviews
+
+### Prognoza za teren (promeni datum na neki u narednih 14 dana)
+GET {{api}}/pitches/{{teren.response.body.data.id}}/weather?date=2026-12-26
