@@ -1,6 +1,23 @@
-import { Link, NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router'
+import { useAuth } from '../auth/AuthContext'
+import type { UserRole } from '../types'
+import { Button } from './Button'
+
+const roleNames: Record<UserRole, string> = {
+  player: 'igrač',
+  owner: 'vlasnik',
+  admin: 'admin',
+}
 
 export function Layout() {
+  const { user, isLoading, logout } = useAuth()
+  const navigate = useNavigate()
+
+  async function handleLogout() {
+    await logout().catch(() => undefined)
+    navigate('/prijava')
+  }
+
   return (
     <>
       <header className="header">
@@ -10,6 +27,22 @@ export function Layout() {
           </Link>
           <nav>
             <NavLink to="/">Centri</NavLink>
+            {!isLoading && !user && (
+              <>
+                <NavLink to="/prijava">Prijava</NavLink>
+                <NavLink to="/registracija">Registracija</NavLink>
+              </>
+            )}
+            {user && (
+              <>
+                <span>
+                  {user.name} ({roleNames[user.role]})
+                </span>
+                <Button variant="secondary" onClick={handleLogout}>
+                  Odjavi se
+                </Button>
+              </>
+            )}
           </nav>
         </div>
       </header>
