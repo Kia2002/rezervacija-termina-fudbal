@@ -35,5 +35,7 @@ return [
         'starts_at' => 'početak termina',
         'hours' => 'broj sati',
         'date' => 'datum',
+        'rating' => 'ocena',
+        'comment' => 'komentar',
     ],
 ];

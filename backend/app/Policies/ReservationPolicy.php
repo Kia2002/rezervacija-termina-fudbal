@@ -12,4 +12,9 @@ class ReservationPolicy
         return $reservation->user_id === $user->id
             || $user->can('update', $reservation->pitch);
     }
+
+    public function review(User $user, Reservation $reservation): bool
+    {
+        return $reservation->user_id === $user->id;
+    }
 }

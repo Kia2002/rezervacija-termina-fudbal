@@ -29,7 +29,7 @@ class ReservationController extends Controller
         };
 
         return ReservationResource::collection(
-            $query->with(['pitch.sportsCenter', 'user'])->orderByDesc('starts_at')->get()
+            $query->with(['pitch.sportsCenter', 'user', 'review'])->orderByDesc('starts_at')->get()
         );
     }
 

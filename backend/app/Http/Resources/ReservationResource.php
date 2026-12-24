@@ -15,8 +15,10 @@ class ReservationResource extends JsonResource
             'ends_at' => $this->ends_at->format('Y-m-d\TH:i:s'),
             'status' => $this->status,
             'total_price' => (float) $this->total_price,
+            'is_mine' => $this->user_id === $request->user()->id,
             'player_name' => $this->whenLoaded('user', fn () => $this->user->name),
             'pitch' => new PitchResource($this->whenLoaded('pitch')),
+            'review' => new ReviewResource($this->whenLoaded('review')),
         ];
     }
 }
