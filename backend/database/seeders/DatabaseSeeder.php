@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\ReservationStatus;
 use App\Enums\UserRole;
 use App\Models\Pitch;
 use App\Models\Reservation;
@@ -41,7 +42,9 @@ class DatabaseSeeder extends Seeder
         $start = today()->subDays($daysAgo)->setHour(18);
 
         $reservation = new Reservation(['starts_at' => $start, 'ends_at' => $start->copy()->addHour()]);
+        $reservation->status = ReservationStatus::Finished;
         $reservation->total_price = $pitch->price_per_hour;
+        $reservation->created_at = $start->copy()->subDays(2);
         $reservation->pitch()->associate($pitch);
         $reservation->user()->associate($user);
         $reservation->save();

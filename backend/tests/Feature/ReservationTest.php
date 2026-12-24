@@ -197,6 +197,28 @@ class ReservationTest extends TestCase
         $this->patchJson("/api/reservations/{$id}/cancel")->assertConflict();
     }
 
+    public function test_past_reservations_become_finished(): void
+    {
+        $this->actingAsRole(UserRole::Player);
+        $past = $this->reserve('2027-01-10 18:00')->json('data.id');
+        $cancelled = $this->reserve('2027-01-10 19:00')->json('data.id');
+        $future = $this->reserve('2027-01-10 20:00')->json('data.id');
+        $this->patchJson("/api/reservations/{$cancelled}/cancel")->assertOk();
+
+        $this->travelTo('2027-01-10 18:59');
+        $this->artisan('reservations:finish')->assertSuccessful();
+        $this->assertDatabaseHas('reservations', ['id' => $past, 'status' => 'active']);
+
+        $this->travelTo('2027-01-10 20:30');
+        $this->artisan('reservations:finish')->assertSuccessful();
+        $this->assertDatabaseHas('reservations', ['id' => $past, 'status' => 'finished']);
+        $this->assertDatabaseHas('reservations', ['id' => $cancelled, 'status' => 'cancelled']);
+        $this->assertDatabaseHas('reservations', ['id' => $future, 'status' => 'active']);
+
+        $this->patchJson("/api/reservations/{$past}/cancel")->assertConflict();
+        $this->postJson("/api/reservations/{$past}/review", ['rating' => 5])->assertCreated();
+    }
+
     public function test_each_role_sees_its_own_reservations(): void
     {
         $player = $this->actingAsRole(UserRole::Player);
