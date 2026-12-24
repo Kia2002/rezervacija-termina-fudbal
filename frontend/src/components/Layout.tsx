@@ -36,6 +36,7 @@ export function Layout() {
             {user && (
               <>
                 <NavLink to="/moje-rezervacije">Moje rezervacije</NavLink>
+                {user.role !== 'player' && <NavLink to="/panel">Panel</NavLink>}
                 <span>
                   {user.name} ({roleNames[user.role]})
                 </span>

@@ -92,6 +92,11 @@ main.container {
   justify-items: start;
   gap: 1rem;
   width: min(360px, 100%);
+  margin-bottom: 1.25rem;
+}
+
+.card .form {
+  margin-bottom: 0;
 }
 
 .form .field,
