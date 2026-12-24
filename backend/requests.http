@@ -1,0 +1,61 @@
+@api = http://127.0.0.1:8000/api
+
+### Login vlasnika
+# @name vlasnik
+POST {{api}}/login
+Content-Type: application/json
+
+{
+  "email": "vlasnik@example.com",
+  "password": "lozinka123"
+}
+
+### Login igraca
+# @name igrac
+POST {{api}}/login
+Content-Type: application/json
+
+{
+  "email": "igrac@example.com",
+  "password": "lozinka123"
+}
+
+### Ko sam ja
+GET {{api}}/me
+Authorization: Bearer {{vlasnik.response.body.token}}
+
+### Svi centri
+GET {{api}}/sports-centers
+
+### Vlasnik pravi centar
+# @name centar
+POST {{api}}/sports-centers
+Authorization: Bearer {{vlasnik.response.body.token}}
+Content-Type: application/json
+
+{
+  "name": "Arena Vozdovac",
+  "city": "Beograd",
+  "address": "Jove Ilica 154",
+  "description": "Dva terena sa vestackom travom"
+}
+
+### Vlasnik dodaje teren
+# @name teren
+POST {{api}}/sports-centers/{{centar.response.body.data.id}}/pitches
+Authorization: Bearer {{vlasnik.response.body.token}}
+Content-Type: application/json
+
+{
+  "name": "Teren 1",
+  "players_per_team": 5,
+  "is_indoor": false,
+  "price_per_hour": 4000
+}
+
+### Jedan centar sa terenima
+GET {{api}}/sports-centers/{{centar.response.body.data.id}}
+
+### Igrac pokusava da obrise tudji teren
+DELETE {{api}}/pitches/{{teren.response.body.data.id}}
+Authorization: Bearer {{igrac.response.body.token}}
