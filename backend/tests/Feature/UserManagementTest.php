@@ -46,14 +46,35 @@ class UserManagementTest extends TestCase
         }
     }
 
-    public function test_admin_cannot_change_own_role_or_demote_owner_with_centers(): void
+    public function test_there_is_only_one_admin(): void
     {
         $admin = $this->createUser(UserRole::Admin);
-        $owner = $this->createUser(UserRole::Owner);
-        $owner->sportsCenters()->create(['name' => 'Arena', 'city' => 'Beograd', 'address' => 'Jove Ilica 154']);
+        $player = $this->createUser(UserRole::Player);
         Sanctum::actingAs($admin);
 
         $this->patchJson("/api/users/{$admin->id}/role", ['role' => 'player'])->assertConflict();
-        $this->patchJson("/api/users/{$owner->id}/role", ['role' => 'player'])->assertConflict();
+        $this->patchJson("/api/users/{$player->id}/role", ['role' => 'admin'])->assertUnprocessable();
+    }
+
+    public function test_owner_returned_to_player_keeps_center_but_loses_access(): void
+    {
+        $admin = $this->createUser(UserRole::Admin);
+        $owner = $this->createUser(UserRole::Owner);
+        $data = ['name' => 'Arena', 'city' => 'Beograd', 'address' => 'Jove Ilica 154'];
+        $center = $owner->sportsCenters()->create($data);
+
+        Sanctum::actingAs($admin);
+        $this->patchJson("/api/users/{$owner->id}/role", ['role' => 'player'])->assertOk()->assertJsonPath('data.role', 'player');
+
+        Sanctum::actingAs($owner->fresh());
+        $this->putJson("/api/sports-centers/{$center->id}", $data)->assertForbidden();
+        $this->deleteJson("/api/sports-centers/{$center->id}")->assertForbidden();
+        $this->postJson('/api/sports-centers', $data)->assertForbidden();
+        $this->getJson("/api/sports-centers/{$center->id}")->assertOk();
+
+        Sanctum::actingAs($admin);
+        $this->patchJson("/api/users/{$owner->id}/role", ['role' => 'owner'])->assertOk();
+        Sanctum::actingAs($owner->fresh());
+        $this->putJson("/api/sports-centers/{$center->id}", $data)->assertOk();
     }
 }

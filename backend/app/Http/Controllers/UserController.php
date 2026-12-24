@@ -25,13 +25,7 @@ class UserController extends Controller
             return response()->json(['message' => 'Ne možeš da promeniš sopstvenu ulogu.'], 409);
         }
 
-        $role = $request->enum('role', UserRole::class);
-
-        if ($role === UserRole::Player && $user->sportsCenters()->exists()) {
-            return response()->json(['message' => 'Korisnik ima sportske centre i ne može da postane igrač.'], 409);
-        }
-
-        $user->role = $role;
+        $user->role = $request->enum('role', UserRole::class);
         $user->save();
 
         return new UserResource($user);

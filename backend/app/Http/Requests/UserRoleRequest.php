@@ -16,7 +16,7 @@ class UserRoleRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'role' => ['required', Rule::enum(UserRole::class)],
+            'role' => ['required', Rule::enum(UserRole::class)->except(UserRole::Admin)],
         ];
     }
 }
