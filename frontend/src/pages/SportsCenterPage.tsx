@@ -25,7 +25,9 @@ export function SportsCenterPage() {
     return <Message type="error" text={error ?? 'Centar nije pronađen.'} />
   }
 
-  const pitches = findSuitablePitches(center.pitches ?? [], Number(players))
+  const allPitches = center.pitches ?? []
+  const hasPitches = allPitches.length > 0
+  const pitches = findSuitablePitches(allPitches, Number(players))
 
   return (
     <>
@@ -36,19 +38,23 @@ export function SportsCenterPage() {
       </p>
       <p>{center.description}</p>
 
-      <div className="toolbar">
-        <Input
-          label="Koliko vas igra po timu?"
-          type="number"
-          min={3}
-          max={11}
-          placeholder="npr. 6"
-          value={players}
-          onChange={(event) => setPlayers(event.target.value)}
-        />
-      </div>
+      {hasPitches ? (
+        <div className="toolbar">
+          <Input
+            label="Koliko vas igra po timu?"
+            type="number"
+            min={3}
+            max={11}
+            placeholder="npr. 6"
+            value={players}
+            onChange={(event) => setPlayers(event.target.value)}
+          />
+        </div>
+      ) : (
+        <Message text="Ovaj centar trenutno nema terena za rezervaciju." />
+      )}
 
-      {pitches.length === 0 && <Message text="Nema dovoljno velikog terena u ovom centru." />}
+      {hasPitches && pitches.length === 0 && <Message text="Nema dovoljno velikog terena u ovom centru." />}
 
       <div className="grid">
         {pitches.map((pitch) => (
