@@ -56,25 +56,16 @@ class UserManagementTest extends TestCase
         $this->patchJson("/api/users/{$player->id}/role", ['role' => 'admin'])->assertUnprocessable();
     }
 
-    public function test_owner_returned_to_player_keeps_center_but_loses_access(): void
+    public function test_owner_becomes_player_only_without_centers(): void
     {
-        $admin = $this->createUser(UserRole::Admin);
         $owner = $this->createUser(UserRole::Owner);
-        $data = ['name' => 'Arena', 'city' => 'Beograd', 'address' => 'Jove Ilica 154'];
-        $center = $owner->sportsCenters()->create($data);
+        $center = $owner->sportsCenters()->create(['name' => 'Arena', 'city' => 'Beograd', 'address' => 'Jove Ilica 154']);
+        Sanctum::actingAs($this->createUser(UserRole::Admin));
 
-        Sanctum::actingAs($admin);
+        $this->patchJson("/api/users/{$owner->id}/role", ['role' => 'player'])->assertConflict();
+        $this->assertSame(UserRole::Owner, $owner->fresh()->role);
+
+        $center->delete();
         $this->patchJson("/api/users/{$owner->id}/role", ['role' => 'player'])->assertOk()->assertJsonPath('data.role', 'player');
-
-        Sanctum::actingAs($owner->fresh());
-        $this->putJson("/api/sports-centers/{$center->id}", $data)->assertForbidden();
-        $this->deleteJson("/api/sports-centers/{$center->id}")->assertForbidden();
-        $this->postJson('/api/sports-centers', $data)->assertForbidden();
-        $this->getJson("/api/sports-centers/{$center->id}")->assertOk();
-
-        Sanctum::actingAs($admin);
-        $this->patchJson("/api/users/{$owner->id}/role", ['role' => 'owner'])->assertOk();
-        Sanctum::actingAs($owner->fresh());
-        $this->putJson("/api/sports-centers/{$center->id}", $data)->assertOk();
     }
 }
