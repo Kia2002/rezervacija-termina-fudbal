@@ -28,7 +28,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $exceptions->render(function (AuthenticationException $exception, Request $request) {
             if ($request->is('api/*')) {
-                return response()->json(['message' => 'Niste prijavljeni.'], 401);
+                return response()->json(['message' => 'Nisi prijavljen/a.'], 401);
             }
         });
 
@@ -40,7 +40,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $exceptions->render(function (AccessDeniedHttpException $exception, Request $request) {
             if ($request->is('api/*')) {
-                return response()->json(['message' => 'Nemate dozvolu za ovu akciju.'], 403);
+                return response()->json(['message' => 'Nemaš dozvolu za ovu akciju.'], 403);
             }
         });
 

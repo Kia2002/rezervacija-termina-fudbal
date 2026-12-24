@@ -39,7 +39,7 @@ class AuthController extends Controller
     {
         $request->user()->currentAccessToken()->delete();
 
-        return response()->json(['message' => 'Uspešno ste se odjavili.']);
+        return response()->json(['message' => 'Uspešno si se odjavio/la.']);
     }
 
     private function respondWithToken(User $user, int $status = 200): JsonResponse

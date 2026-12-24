@@ -82,7 +82,7 @@ class SportsCenterTest extends TestCase
     {
         Sanctum::actingAs($this->createUser(UserRole::Player));
         $this->postJson('/api/sports-centers', $this->centerData)
-            ->assertForbidden()->assertExactJson(['message' => 'Nemate dozvolu za ovu akciju.']);
+            ->assertForbidden()->assertExactJson(['message' => 'Nemaš dozvolu za ovu akciju.']);
 
         $owner = $this->createUser(UserRole::Owner);
         Sanctum::actingAs($owner);

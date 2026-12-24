@@ -94,7 +94,7 @@ class AuthTest extends TestCase
 
     public function test_errors_are_json_without_accept_header(): void
     {
-        $this->get('/api/me')->assertUnauthorized()->assertExactJson(['message' => 'Niste prijavljeni.']);
+        $this->get('/api/me')->assertUnauthorized()->assertExactJson(['message' => 'Nisi prijavljen/a.']);
         $this->get('/api/ne-postoji')->assertNotFound()->assertExactJson(['message' => 'Traženi resurs ne postoji.']);
     }
 
