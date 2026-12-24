@@ -121,12 +121,35 @@ class ReservationTest extends TestCase
         $this->reserve('2027-01-10 23:00')->assertCreated()->assertJsonPath('data.ends_at', '2027-01-11T00:00:00');
     }
 
-    public function test_only_players_can_reserve(): void
+    public function test_guest_cannot_reserve(): void
     {
         $this->reserve('2027-01-10 18:00')->assertUnauthorized();
+    }
 
+    public function test_every_role_reserves_only_for_itself(): void
+    {
+        $other = $this->createUser(UserRole::Player);
+
+        foreach (UserRole::cases() as $index => $role) {
+            $user = $this->actingAsRole($role);
+
+            $id = $this->postJson("/api/pitches/{$this->pitch->id}/reservations", [
+                'starts_at' => '2027-01-1'.$index.' 18:00',
+                'hours' => 1,
+                'user_id' => $other->id,
+            ])->assertCreated()->json('data.id');
+
+            $this->assertDatabaseHas('reservations', ['id' => $id, 'user_id' => $user->id]);
+        }
+    }
+
+    public function test_owner_sees_and_cancels_own_reservation_on_other_pitch(): void
+    {
         $this->actingAsRole(UserRole::Owner);
-        $this->reserve('2027-01-10 18:00')->assertForbidden();
+        $id = $this->reserve('2027-01-10 18:00')->json('data.id');
+
+        $this->getJson('/api/reservations')->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $id);
+        $this->patchJson("/api/reservations/{$id}/cancel")->assertOk();
     }
 
     public function test_cancelled_reservation_stays_in_database_and_frees_slot(): void

@@ -23,7 +23,8 @@ class ReservationController extends Controller
 
         $query = match ($user->role) {
             UserRole::Admin => Reservation::query(),
-            UserRole::Owner => Reservation::whereHas('pitch.sportsCenter', fn ($center) => $center->where('owner_id', $user->id)),
+            UserRole::Owner => Reservation::where('user_id', $user->id)
+                ->orWhereHas('pitch.sportsCenter', fn ($center) => $center->where('owner_id', $user->id)),
             UserRole::Player => $user->reservations(),
         };
 

@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use App\Models\Reservation;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
@@ -15,7 +14,7 @@ class ReservationRequest extends FormRequest
 
     public function authorize(): bool
     {
-        return $this->user()->can('create', Reservation::class);
+        return true;
     }
 
     public function rules(): array
