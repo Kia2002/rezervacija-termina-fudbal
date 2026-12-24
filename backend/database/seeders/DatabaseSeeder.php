@@ -11,8 +11,21 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->createUser('Admin', 'admin@example.com', UserRole::Admin);
-        $this->createUser('Vlasnik', 'vlasnik@example.com', UserRole::Owner);
+        $owner = $this->createUser('Vlasnik', 'vlasnik@example.com', UserRole::Owner);
         $this->createUser('Igrač', 'igrac@example.com', UserRole::Player);
+
+        $arena = $owner->sportsCenters()->firstOrCreate(
+            ['name' => 'Arena Voždovac'],
+            ['city' => 'Beograd', 'address' => 'Jove Ilića 154', 'description' => 'Tereni sa veštačkom travom i svlačionicama.'],
+        );
+        $arena->pitches()->firstOrCreate(['name' => 'Teren 1'], ['players_per_team' => 5, 'is_indoor' => false, 'price_per_hour' => 4000]);
+        $arena->pitches()->firstOrCreate(['name' => 'Balon'], ['players_per_team' => 6, 'is_indoor' => true, 'price_per_hour' => 5500]);
+
+        $gol = $owner->sportsCenters()->firstOrCreate(
+            ['name' => 'Sportski centar Gol'],
+            ['city' => 'Novi Sad', 'address' => 'Bulevar oslobođenja 10', 'description' => 'Teren za mali fudbal u centru grada.'],
+        );
+        $gol->pitches()->firstOrCreate(['name' => 'Glavni teren'], ['players_per_team' => 5, 'is_indoor' => false, 'price_per_hour' => 3500]);
     }
 
     private function createUser(string $name, string $email, UserRole $role): User
