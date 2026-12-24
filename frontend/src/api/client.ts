@@ -1,22 +1,53 @@
+import { getToken } from '../auth/token'
+
+export type FieldErrors = Record<string, string[]>
+
 export class ApiError extends Error {
   status: number
+  fieldErrors: FieldErrors
 
-  constructor(message: string, status: number) {
+  constructor(message: string, status: number, fieldErrors: FieldErrors = {}) {
     super(message)
     this.status = status
+    this.fieldErrors = fieldErrors
   }
 }
 
-export async function apiGet<T>(path: string, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(`/api${path}`, {
-    headers: { Accept: 'application/json' },
-    signal,
-  })
-  const body = await response.json().catch(() => null)
+interface RequestOptions {
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+  body?: unknown
+  signal?: AbortSignal
+}
 
-  if (!response.ok) {
-    throw new ApiError(body?.message ?? 'Server trenutno nije dostupan.', response.status)
+export async function apiRequest<T>(path: string, { method = 'GET', body, signal }: RequestOptions = {}): Promise<T> {
+  const headers: Record<string, string> = { Accept: 'application/json' }
+  const token = getToken()
+
+  if (token) {
+    headers.Authorization = `Bearer ${token}`
   }
 
-  return body.data
+  if (body !== undefined) {
+    headers['Content-Type'] = 'application/json'
+  }
+
+  const response = await fetch(`/api${path}`, {
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
+    signal,
+  })
+  const result = await response.json().catch(() => null)
+
+  if (!response.ok || result === null) {
+    throw new ApiError(result?.message ?? 'Server trenutno nije dostupan.', response.status, result?.errors)
+  }
+
+  return result
+}
+
+export async function apiGet<T>(path: string, signal?: AbortSignal): Promise<T> {
+  const result = await apiRequest<{ data: T }>(path, { signal })
+
+  return result.data
 }

@@ -19,3 +19,12 @@ export interface SportsCenter {
   pitches_count?: number
   pitches?: Pitch[]
 }
+
+export type UserRole = 'player' | 'owner' | 'admin'
+
+export interface User {
+  id: number
+  name: string
+  email: string
+  role: UserRole
+}
