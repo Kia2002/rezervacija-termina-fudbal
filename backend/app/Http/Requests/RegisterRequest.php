@@ -14,18 +14,4 @@ class RegisterRequest extends FormRequest
             'password' => ['required', 'string', 'min:8', 'max:72', 'confirmed'],
         ];
     }
-
-    public function messages(): array
-    {
-        return [
-            'name.required' => 'Ime je obavezno.',
-            'email.required' => 'Email je obavezan.',
-            'email.email' => 'Email nije ispravan.',
-            'email.unique' => 'Nalog sa ovim emailom već postoji.',
-            'password.required' => 'Lozinka je obavezna.',
-            'password.min' => 'Lozinka mora imati najmanje 8 karaktera.',
-            'password.max' => 'Lozinka može imati najviše 72 karaktera.',
-            'password.confirmed' => 'Lozinke se ne poklapaju.',
-        ];
-    }
 }
