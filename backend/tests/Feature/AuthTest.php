@@ -97,4 +97,17 @@ class AuthTest extends TestCase
         $this->get('/api/me')->assertUnauthorized()->assertExactJson(['message' => 'Niste prijavljeni.']);
         $this->get('/api/ne-postoji')->assertNotFound()->assertExactJson(['message' => 'Traženi resurs ne postoji.']);
     }
+
+    public function test_wrong_method_and_too_many_attempts_return_json(): void
+    {
+        $this->delete('/api/login')->assertStatus(405)
+            ->assertExactJson(['message' => 'Ova metoda nije podržana na ovoj adresi.']);
+
+        for ($attempt = 0; $attempt < 10; $attempt++) {
+            $this->postJson('/api/login')->assertUnprocessable();
+        }
+
+        $this->postJson('/api/login')->assertTooManyRequests()->assertHeader('Retry-After')
+            ->assertExactJson(['message' => 'Previše pokušaja. Pokušajte ponovo za minut.']);
+    }
 }
