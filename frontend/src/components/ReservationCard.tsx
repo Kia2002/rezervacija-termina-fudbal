@@ -1,12 +1,11 @@
-import { useState } from 'react'
 import { apiRequest } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
 import { useSubmit } from '../hooks/useSubmit'
 import type { Reservation, ReservationStatus } from '../types'
 import { formatDate, formatTime } from '../utils/dates'
 import { currentTime } from '../utils/slots'
-import { Button } from './Button'
 import { Card } from './Card'
+import { ConfirmButton } from './ConfirmButton'
 import { Message } from './Message'
 import { ReviewForm } from './ReviewForm'
 
@@ -23,7 +22,6 @@ interface ReservationCardProps {
 
 export function ReservationCard({ reservation, onChanged }: ReservationCardProps) {
   const { user } = useAuth()
-  const [isConfirming, setIsConfirming] = useState(false)
   const { submit, isSubmitting, error } = useSubmit()
 
   const { pitch, review, status } = reservation
@@ -50,30 +48,23 @@ export function ReservationCard({ reservation, onChanged }: ReservationCardProps
       actions={
         canCancel && (
           <div className="button-row">
-            {isConfirming ? (
-              <>
-                <Button variant="danger" disabled={isSubmitting} onClick={handleCancel}>
-                  {isSubmitting ? 'Otkazivanje...' : 'Da, otkaži'}
-                </Button>
-                <Button variant="secondary" disabled={isSubmitting} onClick={() => setIsConfirming(false)}>
-                  Ne
-                </Button>
-              </>
-            ) : (
-              <Button variant="secondary" onClick={() => setIsConfirming(true)}>
-                Otkaži termin
-              </Button>
-            )}
+            <ConfirmButton
+              label="Otkaži termin"
+              confirmLabel={isSubmitting ? 'Otkazivanje...' : 'Da, otkaži'}
+              disabled={isSubmitting}
+              onConfirm={handleCancel}
+            />
           </div>
         )
       }
     >
+      {!reservation.is_mine && <p>Rezervisao/la: {reservation.player_name}</p>}
       <p>Status: {statusNames[status]}</p>
       <p className="price">{reservation.total_price.toLocaleString('sr-Latn-RS')} RSD</p>
       {error && <Message type="error" text={error} />}
       {review && (
         <p>
-          Tvoja ocena: {review.rating} od 5{review.comment && `, „${review.comment}“`}
+          {reservation.is_mine ? 'Tvoja ocena' : 'Ocena igrača'}: {review.rating} od 5{review.comment && `, „${review.comment}“`}
         </p>
       )}
       {canReview && <ReviewForm reservationId={reservation.id} onSaved={onChanged} />}
