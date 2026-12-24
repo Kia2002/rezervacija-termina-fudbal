@@ -97,6 +97,15 @@ class ReviewTest extends TestCase
         }
     }
 
+    public function test_owner_cannot_review_own_pitch(): void
+    {
+        $this->player = $this->pitch->sportsCenter->owner;
+        $reservation = $this->createReservation('2027-01-09 18:00', '2027-01-09 19:00');
+        Sanctum::actingAs($this->player);
+
+        $this->review($reservation)->assertForbidden();
+    }
+
     public function test_rating_must_be_between_one_and_five(): void
     {
         $reservation = $this->createReservation('2027-01-09 18:00', '2027-01-09 19:00');

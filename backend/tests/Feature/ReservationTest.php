@@ -86,12 +86,18 @@ class ReservationTest extends TestCase
         $this->reserve($startsAt, $hours)->assertStatus($status);
     }
 
-    public function test_same_time_on_other_pitch_is_allowed(): void
+    public function test_same_time_on_other_pitch_is_allowed_only_for_other_player(): void
     {
+        $otherPitch = $this->createPitch();
         $this->actingAsRole(UserRole::Player);
 
-        $this->reserve('2027-01-10 18:00')->assertCreated();
-        $this->reserve('2027-01-10 18:00', 1, $this->createPitch())->assertCreated();
+        $this->reserve('2027-01-10 18:00', 2)->assertCreated();
+        $this->reserve('2027-01-10 19:00', 1, $otherPitch)->assertConflict()
+            ->assertExactJson(['message' => 'Već imaš rezervaciju u to vreme.']);
+        $this->reserve('2027-01-10 20:00', 1, $otherPitch)->assertCreated();
+
+        $this->actingAsRole(UserRole::Player);
+        $this->reserve('2027-01-10 19:00', 1, $otherPitch)->assertCreated();
     }
 
     public static function invalidSlots(): array
@@ -166,6 +172,20 @@ class ReservationTest extends TestCase
         $this->assertDatabaseHas('reservations', ['id' => $id, 'status' => 'cancelled']);
 
         $this->reserve('2027-01-10 18:00')->assertCreated();
+    }
+
+    public function test_player_cancels_at_least_two_hours_before_start(): void
+    {
+        $this->actingAsRole(UserRole::Player);
+        $first = $this->reserve('2027-01-10 18:00')->json('data.id');
+        $second = $this->reserve('2027-01-10 19:00')->json('data.id');
+
+        $this->travelTo('2027-01-10 16:01');
+        $this->patchJson("/api/reservations/{$first}/cancel")->assertConflict();
+        $this->patchJson("/api/reservations/{$second}/cancel")->assertOk();
+
+        Sanctum::actingAs($this->pitch->sportsCenter->owner);
+        $this->patchJson("/api/reservations/{$first}/cancel")->assertOk();
     }
 
     public function test_started_reservation_cannot_be_cancelled(): void

@@ -8,6 +8,7 @@ use App\Http\Requests\ReservationRequest;
 use App\Http\Resources\ReservationResource;
 use App\Models\Pitch;
 use App\Models\Reservation;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,6 +18,8 @@ use Illuminate\Support\Facades\Gate;
 
 class ReservationController extends Controller
 {
+    private const CANCELLATION_HOURS = 2;
+
     public function index(Request $request): AnonymousResourceCollection
     {
         $user = $request->user();
@@ -56,15 +59,21 @@ class ReservationController extends Controller
     {
         $reservation = DB::transaction(function () use ($request, $pitch) {
             $lockedPitch = Pitch::lockForUpdate()->findOrFail($pitch->id);
+            $lockedUser = User::lockForUpdate()->findOrFail($request->user()->id);
 
             $isTaken = $lockedPitch->reservations()
                 ->active()
                 ->overlapping($request->startsAt(), $request->endsAt())
                 ->exists();
 
-            if ($isTaken) {
-                return null;
-            }
+            abort_if($isTaken, response()->json(['message' => 'Termin je već zauzet.'], 409));
+
+            $isBusy = $lockedUser->reservations()
+                ->active()
+                ->overlapping($request->startsAt(), $request->endsAt())
+                ->exists();
+
+            abort_if($isBusy, response()->json(['message' => 'Već imaš rezervaciju u to vreme.'], 409));
 
             $reservation = new Reservation([
                 'starts_at' => $request->startsAt(),
@@ -72,20 +81,16 @@ class ReservationController extends Controller
             ]);
             $reservation->total_price = $lockedPitch->price_per_hour * $request->integer('hours');
             $reservation->pitch()->associate($lockedPitch);
-            $reservation->user()->associate($request->user());
+            $reservation->user()->associate($lockedUser);
             $reservation->save();
 
             return $reservation;
         });
 
-        if (! $reservation) {
-            return response()->json(['message' => 'Termin je već zauzet.'], 409);
-        }
-
         return (new ReservationResource($reservation->load('pitch.sportsCenter')))->response()->setStatusCode(201);
     }
 
-    public function cancel(Reservation $reservation): JsonResponse|ReservationResource
+    public function cancel(Request $request, Reservation $reservation): JsonResponse|ReservationResource
     {
         Gate::authorize('cancel', $reservation);
 
@@ -95,6 +100,12 @@ class ReservationController extends Controller
 
         if ($reservation->starts_at->isPast()) {
             return response()->json(['message' => 'Termin je već počeo i ne može da se otkaže.'], 409);
+        }
+
+        $managesPitch = $request->user()->can('update', $reservation->pitch);
+
+        if (! $managesPitch && $reservation->starts_at->lt(now()->addHours(self::CANCELLATION_HOURS))) {
+            return response()->json(['message' => 'Termin možeš da otkažeš najkasnije 2 sata pre početka.'], 409);
         }
 
         $reservation->status = ReservationStatus::Cancelled;

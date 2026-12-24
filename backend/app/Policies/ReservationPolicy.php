@@ -15,6 +15,7 @@ class ReservationPolicy
 
     public function review(User $user, Reservation $reservation): bool
     {
-        return $reservation->user_id === $user->id;
+        return $reservation->user_id === $user->id
+            && $reservation->pitch->sportsCenter->owner_id !== $user->id;
     }
 }
