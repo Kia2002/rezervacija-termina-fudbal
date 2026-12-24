@@ -108,6 +108,6 @@ class AuthTest extends TestCase
         }
 
         $this->postJson('/api/login')->assertTooManyRequests()->assertHeader('Retry-After')
-            ->assertExactJson(['message' => 'Previše pokušaja. Pokušajte ponovo za minut.']);
+            ->assertExactJson(['message' => 'Previše pokušaja. Pokušaj ponovo za minut.']);
     }
 }

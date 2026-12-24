@@ -52,7 +52,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $exceptions->render(function (TooManyRequestsHttpException $exception, Request $request) {
             if ($request->is('api/*')) {
-                return response()->json(['message' => 'Previše pokušaja. Pokušajte ponovo za minut.'], 429, $exception->getHeaders());
+                return response()->json(['message' => 'Previše pokušaja. Pokušaj ponovo za minut.'], 429, $exception->getHeaders());
             }
         });
 
