@@ -118,7 +118,7 @@ class SportsCenterTest extends TestCase
             ->assertOk()->assertJsonPath('data.price_per_hour', 5000);
         $this->deleteJson("/api/pitches/{$pitchId}")->assertOk();
         $this->deleteJson("/api/sports-centers/{$center->id}")->assertOk();
-        $this->assertDatabaseCount('sports_centers', 0);
+        $this->assertSoftDeleted($center);
     }
 
     public function test_admin_can_change_any_center(): void

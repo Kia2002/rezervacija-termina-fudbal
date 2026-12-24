@@ -30,6 +30,11 @@ class Reservation extends Model
         $query->where('status', ReservationStatus::Active);
     }
 
+    public function scopeUpcoming(Builder $query): void
+    {
+        $query->active()->where('ends_at', '>', now());
+    }
+
     public function scopeOverlapping(Builder $query, CarbonInterface $start, CarbonInterface $end): void
     {
         $query->where('starts_at', '<', $end)->where('ends_at', '>', $start);
@@ -37,7 +42,7 @@ class Reservation extends Model
 
     public function pitch(): BelongsTo
     {
-        return $this->belongsTo(Pitch::class);
+        return $this->belongsTo(Pitch::class)->withTrashed();
     }
 
     public function user(): BelongsTo

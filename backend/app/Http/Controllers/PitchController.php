@@ -8,6 +8,7 @@ use App\Models\Pitch;
 use App\Models\SportsCenter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 class PitchController extends Controller
@@ -42,11 +43,16 @@ class PitchController extends Controller
     {
         Gate::authorize('delete', $pitch);
 
-        if ($pitch->reservations()->exists()) {
-            return response()->json(['message' => 'Teren ima rezervacije i ne može da se obriše.'], 409);
-        }
+        DB::transaction(function () use ($pitch) {
+            $lockedPitch = Pitch::lockForUpdate()->findOrFail($pitch->id);
 
-        $pitch->delete();
+            abort_if(
+                $lockedPitch->reservations()->upcoming()->exists(),
+                response()->json(['message' => 'Teren ima zakazane termine i ne može da se obriše.'], 409),
+            );
+
+            $lockedPitch->delete();
+        });
 
         return response()->json(['message' => 'Teren je obrisan.']);
     }

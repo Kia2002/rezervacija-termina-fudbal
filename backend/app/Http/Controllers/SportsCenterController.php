@@ -8,6 +8,7 @@ use App\Models\SportsCenter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 class SportsCenterController extends Controller
@@ -56,11 +57,18 @@ class SportsCenterController extends Controller
     {
         Gate::authorize('delete', $sportsCenter);
 
-        if ($sportsCenter->pitches()->has('reservations')->exists()) {
-            return response()->json(['message' => 'Centar ima rezervacije i ne može da se obriše.'], 409);
-        }
+        DB::transaction(function () use ($sportsCenter) {
+            $sportsCenter->pitches()->lockForUpdate()->get();
 
-        $sportsCenter->delete();
+            $hasUpcoming = $sportsCenter->pitches()
+                ->whereHas('reservations', fn ($query) => $query->upcoming())
+                ->exists();
+
+            abort_if($hasUpcoming, response()->json(['message' => 'Centar ima zakazane termine i ne može da se obriše.'], 409));
+
+            $sportsCenter->pitches()->delete();
+            $sportsCenter->delete();
+        });
 
         return response()->json(['message' => 'Centar je obrisan.']);
     }
