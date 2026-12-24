@@ -1,13 +1,7 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
-import type { UserRole } from '../types'
+import { roleNames } from '../utils/roles'
 import { Button } from './Button'
-
-const roleNames: Record<UserRole, string> = {
-  player: 'igrač',
-  owner: 'vlasnik',
-  admin: 'admin',
-}
 
 export function Layout() {
   const { user, isLoading, logout } = useAuth()
