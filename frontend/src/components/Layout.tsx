@@ -35,6 +35,7 @@ export function Layout() {
             )}
             {user && (
               <>
+                <NavLink to="/moje-rezervacije">Moje rezervacije</NavLink>
                 <span>
                   {user.name} ({roleNames[user.role]})
                 </span>

@@ -80,7 +80,12 @@ export function BookingForm({ pitch, date }: BookingFormProps) {
         ))}
       </div>
 
-      {success && <Message type="success" text={success} />}
+      {success && (
+        <>
+          <Message type="success" text={success} />
+          <Link to="/moje-rezervacije">Pogledaj moje rezervacije</Link>
+        </>
+      )}
       {submitError && <Message type="error" text={submitError} />}
 
       {startHour !== null && durations.length > 0 && (

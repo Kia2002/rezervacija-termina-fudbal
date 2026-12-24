@@ -43,3 +43,17 @@ export interface User {
   email: string
   role: UserRole
 }
+
+export type ReservationStatus = 'active' | 'finished' | 'cancelled'
+
+export interface Reservation {
+  id: number
+  starts_at: string
+  ends_at: string
+  status: ReservationStatus
+  total_price: number
+  is_mine: boolean
+  player_name?: string
+  pitch: Pitch
+  review?: Review | null
+}
