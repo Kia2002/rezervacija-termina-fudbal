@@ -7,6 +7,21 @@ export interface Pitch {
   price_per_hour: number
   average_rating?: number | null
   reviews_count?: number
+  sports_center?: SportsCenter
+}
+
+export interface BusySlot {
+  starts_at: string
+  ends_at: string
+}
+
+export interface Review {
+  id: number
+  reservation_id: number
+  rating: number
+  comment: string | null
+  author_name: string
+  created_at: string
 }
 
 export interface SportsCenter {
