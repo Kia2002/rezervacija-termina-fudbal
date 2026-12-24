@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\PitchController;
+use App\Http\Controllers\SportsCenterController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('throttle:10,1')->group(function () {
@@ -8,7 +10,13 @@ Route::middleware('throttle:10,1')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
 });
 
+Route::apiResource('sports-centers', SportsCenterController::class)->only(['index', 'show']);
+Route::apiResource('sports-centers.pitches', PitchController::class)->shallow()->only(['index', 'show']);
+
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
+
+    Route::apiResource('sports-centers', SportsCenterController::class)->except(['index', 'show']);
+    Route::apiResource('sports-centers.pitches', PitchController::class)->shallow()->except(['index', 'show']);
 });
